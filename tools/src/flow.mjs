@@ -134,31 +134,51 @@ export function flowDefs({ id, W, H, palette, theme, P = 1200, speed = 1, lite =
 }
 
 /**
- * A row of glass flutes over the flow. The flutes are dealt into `groups`
- * families (every 4th flute together); each family sees the flow once, offset
- * its own way, through a clip made of all its flutes. Neighbouring flutes thus
- * show the flow broken and shifted: that is the refraction.
+ * A row of glass flutes over the flow.
  *
- * Drawing the flow once per family instead of once per flute matters: Firefox
- * pays a fixed cost for every path drawn, on every frame.
+ * Each flute shows the flow behind it, displaced by its phase on a slow wave
+ * that runs across the window, `period` flutes long: up and down along the
+ * wave, sideways along its harmonic. Neighbouring flutes thus show the flow
+ * broken along a wave, as reeded glass does.
+ *
+ * One copy of the flow per flute is too slow in Firefox, which repaints the
+ * whole image on every frame and pays for every path of every copy. The wave
+ * is cut into `phases` families instead: each family sees the flow once,
+ * through a clip made of all its flutes. The period is not a whole number of
+ * flutes, so the pattern never quite repeats and neighbours never share a
+ * family.
+ *
+ * On entrance the flutes are uncovered from the centre outwards, one after
+ * the other, `enterStep` seconds apart.
  * Returns { defs, body }.
  */
-export function flutedWindow({ id, flowId, x, y, w, h, slat, radius = 0, mag = 1.65, groups = 4, theme, enter = 0, enterStep = 0.12 }) {
+export function flutedWindow({ id, flowId, x, y, w, h, slat, radius = 0, theme, mag = 1, phases = 7, period = 6.6, amp = 0.06, enter = 0, enterStep = 0.03 }) {
   const n = Math.round(w / slat);
   const sw = w / n;
   const cx = x + w / 2;
+  const mid = (n - 1) / 2;
+  const families = Math.min(phases, n);
+  const familyOf = (i) => Math.floor(((i + 0.5) / period) * families) % families;
+  // A flute's rectangle, a hair wider so neighbours leave no gap between them.
+  const flute = (i) => `M${r(x + i * sw)} ${y}h${r(sw + 0.6)}v${h}h${r(-sw - 0.6)}Z`;
   const clips = [];
   const fams = [];
-  for (let k = 0; k < groups; k++) {
-    let d = '';
-    for (let i = k; i < n; i += groups) d += `M${r(x + i * sw)} ${y}h${r(sw + 0.6)}v${h}h${r(-sw - 0.6)}Z`;
+  for (let k = 0; k < families; k++) {
+    const d = [...Array(n).keys()].filter((i) => familyOf(i) === k).map(flute).join('');
+    if (!d) continue;
+    const phase = (2 * Math.PI * (k + 0.5)) / families;
+    const shift = Math.sin(2 * phase + 0.7) * sw * 0.45;
+    const dy = Math.sin(phase) * h * amp;
     clips.push(`<clipPath id="${id}-f${k}"><path d="${d}"/></clipPath>`);
-    const shift = Math.sin(k * 1.7 + 0.6) * sw * 0.9;
-    const dy = Math.sin(k * 1.9 + 0.3) * h * 0.07;
     fams.push(
-      `<g clip-path="url(#${id}-f${k})"><g class="rise" style="animation-delay:${r(enter + k * enterStep)}s"><use href="#${flowId}" transform="translate(${r(cx + shift)} ${r(y + dy)}) scale(${mag} 1) translate(${r(-(w / 2))} 0)"/></g></g>`,
+      `<g clip-path="url(#${id}-f${k})"><g class="rise" style="animation-delay:${r(enter)}s"><use href="#${flowId}" transform="translate(${r(cx + shift)} ${r(y + dy)}) scale(${mag} 1) translate(${r(-(w / 2))} 0)"/></g></g>`,
     );
   }
+  // Covers in the window's colour, see-through at rest (so reduced motion
+  // shows the glass), that only animate from opaque on entrance.
+  const covers = [...Array(n).keys()]
+    .map((i) => `<path class="unveil" d="${flute(i)}" fill="${theme.window}" style="animation-delay:${r(enter + Math.abs(i - mid) * enterStep)}s"/>`)
+    .join('');
   const defs = `
   <clipPath id="${id}-win"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}"/></clipPath>
   ${clips.join('\n  ')}
@@ -181,6 +201,7 @@ export function flutedWindow({ id, flowId, x, y, w, h, slat, radius = 0, mag = 1
   <g clip-path="url(#${id}-win)">
     <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${theme.window}"/>
     ${fams.join('\n    ')}
+    ${covers}
     <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id}-flutes)"/>
     <rect class="sweep" x="${x - 260}" y="${y}" width="260" height="${h}" fill="url(#${id}-sweep)" style="--run:${r(w + 520)}px"/>
   </g>`;

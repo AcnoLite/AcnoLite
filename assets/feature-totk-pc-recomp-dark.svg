@@ -24,10 +24,13 @@
     </g>
   </g>
   <clipPath id="fw-win"><rect x="22" y="22" width="548" height="416" rx="20"/></clipPath>
-  <clipPath id="fw-f0"><path d="M22 22h39.7v416h-39.7ZM178.6 22h39.7v416h-39.7ZM335.1 22h39.7v416h-39.7ZM491.7 22h39.7v416h-39.7Z"/></clipPath>
-  <clipPath id="fw-f1"><path d="M61.1 22h39.7v416h-39.7ZM217.7 22h39.7v416h-39.7ZM374.3 22h39.7v416h-39.7ZM530.9 22h39.7v416h-39.7Z"/></clipPath>
-  <clipPath id="fw-f2"><path d="M100.3 22h39.7v416h-39.7ZM256.9 22h39.7v416h-39.7ZM413.4 22h39.7v416h-39.7Z"/></clipPath>
-  <clipPath id="fw-f3"><path d="M139.4 22h39.7v416h-39.7ZM296 22h39.7v416h-39.7ZM452.6 22h39.7v416h-39.7Z"/></clipPath>
+  <clipPath id="fw-f0"><path d="M22 22h39.7v416h-39.7ZM296 22h39.7v416h-39.7ZM530.9 22h39.7v416h-39.7Z"/></clipPath>
+  <clipPath id="fw-f1"><path d="M61.1 22h39.7v416h-39.7Z"/></clipPath>
+  <clipPath id="fw-f2"><path d="M100.3 22h39.7v416h-39.7ZM335.1 22h39.7v416h-39.7Z"/></clipPath>
+  <clipPath id="fw-f3"><path d="M139.4 22h39.7v416h-39.7ZM374.3 22h39.7v416h-39.7Z"/></clipPath>
+  <clipPath id="fw-f4"><path d="M178.6 22h39.7v416h-39.7ZM413.4 22h39.7v416h-39.7Z"/></clipPath>
+  <clipPath id="fw-f5"><path d="M217.7 22h39.7v416h-39.7ZM452.6 22h39.7v416h-39.7Z"/></clipPath>
+  <clipPath id="fw-f6"><path d="M256.9 22h39.7v416h-39.7ZM491.7 22h39.7v416h-39.7Z"/></clipPath>
   <linearGradient id="fw-flute" x1="0" x2="1">
     <stop offset="0" stop-color="#fff" stop-opacity="0.22"/>
     <stop offset=".1" stop-color="#fff" stop-opacity="0.044000000000000004"/>
@@ -51,6 +54,8 @@
 @keyframes up{from{opacity:0;transform:translateY(14px)}}
 .fade{animation:fade 1.6s ease both}
 @keyframes fade{from{opacity:0}}
+.unveil{opacity:0;animation:unveil .9s cubic-bezier(.16,1,.3,1) both}
+@keyframes unveil{from{opacity:1}}
 .slot{animation:slot 1.15s cubic-bezier(.16,1,.3,1) both}
 @keyframes slot{from{transform:translateY(var(--dy))}}
 .draw{animation:draw 1.6s cubic-bezier(.16,1,.3,1) both;transform-box:fill-box;transform-origin:left center}
@@ -75,10 +80,14 @@
 <g class="fade">
   <g clip-path="url(#fw-win)">
     <rect x="22" y="22" width="548" height="416" fill="#06060a"/>
-    <g clip-path="url(#fw-f0)"><g class="rise" style="animation-delay:0.1s"><use href="#ff" transform="translate(315.9 30.6) scale(1.65 1) translate(-274 0)"/></g></g>
-    <g clip-path="url(#fw-f1)"><g class="rise" style="animation-delay:0.2s"><use href="#ff" transform="translate(322.3 45.5) scale(1.65 1) translate(-274 0)"/></g></g>
-    <g clip-path="url(#fw-f2)"><g class="rise" style="animation-delay:0.3s"><use href="#ff" transform="translate(269.3 -1.8) scale(1.65 1) translate(-274 0)"/></g></g>
-    <g clip-path="url(#fw-f3)"><g class="rise" style="animation-delay:0.4s"><use href="#ff" transform="translate(276.6 13.9) scale(1.65 1) translate(-274 0)"/></g></g>
+    <g clip-path="url(#fw-f0)"><g class="rise" style="animation-delay:0.1s"><use href="#ff" transform="translate(313.6 32.8) scale(1 1) translate(-274 0)"/></g></g>
+    <g clip-path="url(#fw-f1)"><g class="rise" style="animation-delay:0.1s"><use href="#ff" transform="translate(291.6 46.3) scale(1 1) translate(-274 0)"/></g></g>
+    <g clip-path="url(#fw-f2)"><g class="rise" style="animation-delay:0.1s"><use href="#ff" transform="translate(280.3 41.5) scale(1 1) translate(-274 0)"/></g></g>
+    <g clip-path="url(#fw-f3)"><g class="rise" style="animation-delay:0.1s"><use href="#ff" transform="translate(307.3 22) scale(1 1) translate(-274 0)"/></g></g>
+    <g clip-path="url(#fw-f4)"><g class="rise" style="animation-delay:0.1s"><use href="#ff" transform="translate(306.6 2.5) scale(1 1) translate(-274 0)"/></g></g>
+    <g clip-path="url(#fw-f5)"><g class="rise" style="animation-delay:0.1s"><use href="#ff" transform="translate(279.9 -2.3) scale(1 1) translate(-274 0)"/></g></g>
+    <g clip-path="url(#fw-f6)"><g class="rise" style="animation-delay:0.1s"><use href="#ff" transform="translate(292.5 11.2) scale(1 1) translate(-274 0)"/></g></g>
+    <path class="unveil" d="M22 22h39.7v416h-39.7Z" fill="#06060a" style="animation-delay:0.2s"/><path class="unveil" d="M61.1 22h39.7v416h-39.7Z" fill="#06060a" style="animation-delay:0.2s"/><path class="unveil" d="M100.3 22h39.7v416h-39.7Z" fill="#06060a" style="animation-delay:0.2s"/><path class="unveil" d="M139.4 22h39.7v416h-39.7Z" fill="#06060a" style="animation-delay:0.2s"/><path class="unveil" d="M178.6 22h39.7v416h-39.7Z" fill="#06060a" style="animation-delay:0.1s"/><path class="unveil" d="M217.7 22h39.7v416h-39.7Z" fill="#06060a" style="animation-delay:0.1s"/><path class="unveil" d="M256.9 22h39.7v416h-39.7Z" fill="#06060a" style="animation-delay:0.1s"/><path class="unveil" d="M296 22h39.7v416h-39.7Z" fill="#06060a" style="animation-delay:0.1s"/><path class="unveil" d="M335.1 22h39.7v416h-39.7Z" fill="#06060a" style="animation-delay:0.1s"/><path class="unveil" d="M374.3 22h39.7v416h-39.7Z" fill="#06060a" style="animation-delay:0.1s"/><path class="unveil" d="M413.4 22h39.7v416h-39.7Z" fill="#06060a" style="animation-delay:0.2s"/><path class="unveil" d="M452.6 22h39.7v416h-39.7Z" fill="#06060a" style="animation-delay:0.2s"/><path class="unveil" d="M491.7 22h39.7v416h-39.7Z" fill="#06060a" style="animation-delay:0.2s"/><path class="unveil" d="M530.9 22h39.7v416h-39.7Z" fill="#06060a" style="animation-delay:0.2s"/>
     <rect x="22" y="22" width="548" height="416" fill="url(#fw-flutes)"/>
     <rect class="sweep" x="-238" y="22" width="260" height="416" fill="url(#fw-sweep)" style="--run:1068px"/>
   </g></g>
