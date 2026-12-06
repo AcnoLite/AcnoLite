@@ -1,0 +1,11 @@
+{
+  "name": "acnolite-profile-tools",
+  "scripts": {
+    "build": "node generate.mjs"
+  },
+  "type": "module",
+  "devDependencies": {
+    "opentype.js": "^2.0.0"
+  },
+  "private": true
+}
