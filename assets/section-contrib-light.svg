@@ -78,7 +78,7 @@
     <g clip-path="url(#sw-f0)"><g class="rise" style="animation-delay:0.3s"><use href="#sf" transform="translate(1058.1 30.9) scale(1.5 1) translate(-84 0)"/></g></g>
     <g clip-path="url(#sw-f1)"><g class="rise" style="animation-delay:0.4s"><use href="#sf" transform="translate(1060.1 32.4) scale(1.5 1) translate(-84 0)"/></g></g>
     <rect x="968" y="30" width="168" height="42" fill="url(#sw-flutes)"/>
-    <rect class="sweep" x="708" y="30" width="260" height="42" fill="url(#sw-sweep)" style="--sweep:688px"/>
+    <rect class="sweep" x="708" y="30" width="260" height="42" fill="url(#sw-sweep)" style="--run:688px"/>
   </g><rect x="968" y="30" width="168" height="42" rx="11" fill="none" stroke="#000000" stroke-opacity="0.126"/></g>
 <line class="draw" style="animation-delay:.1s" x1="0" y1="148" x2="1200" y2="148" stroke="#000000" stroke-opacity="0.126"/>
 <rect class="pulse-line" x="-260" y="147.25" width="260" height="1.5" fill="url(#pulse)" style="--run:1720px"/>

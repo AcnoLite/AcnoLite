@@ -102,7 +102,7 @@
     <g clip-path="url(#hw-f2)"><g class="rise" style="animation-delay:0.3s"><use href="#hf" transform="translate(565.9 289.7) scale(1.65 1) translate(-600 0)"/></g></g>
     <g clip-path="url(#hw-f3)"><g class="rise" style="animation-delay:0.5s"><use href="#hf" transform="translate(575.2 296.5) scale(1.65 1) translate(-600 0)"/></g></g>
     <rect x="0" y="300" width="1200" height="180" fill="url(#hw-flutes)"/>
-    <rect class="sweep" x="-260" y="300" width="260" height="180" fill="url(#hw-sweep)" style="--sweep:1720px"/>
+    <rect class="sweep" x="-260" y="300" width="260" height="180" fill="url(#hw-sweep)" style="--run:1720px"/>
   </g>
 <line class="draw" x1="0" y1="300" x2="1200" y2="300" stroke="#ffffff" stroke-opacity="0.16000000000000003"/>
 

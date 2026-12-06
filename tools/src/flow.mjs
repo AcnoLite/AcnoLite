@@ -182,7 +182,7 @@ export function flutedWindow({ id, flowId, x, y, w, h, slat, radius = 0, mag = 1
     <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${theme.window}"/>
     ${fams.join('\n    ')}
     <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id}-flutes)"/>
-    <rect class="sweep" x="${x - 260}" y="${y}" width="260" height="${h}" fill="url(#${id}-sweep)" style="--sweep:${w + 520}px"/>
+    <rect class="sweep" x="${x - 260}" y="${y}" width="260" height="${h}" fill="url(#${id}-sweep)" style="--run:${r(w + 520)}px"/>
   </g>`;
   return { defs, body };
 }

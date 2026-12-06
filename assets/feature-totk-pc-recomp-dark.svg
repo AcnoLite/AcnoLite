@@ -80,7 +80,7 @@
     <g clip-path="url(#fw-f2)"><g class="rise" style="animation-delay:0.3s"><use href="#ff" transform="translate(269.3 -1.8) scale(1.65 1) translate(-274 0)"/></g></g>
     <g clip-path="url(#fw-f3)"><g class="rise" style="animation-delay:0.4s"><use href="#ff" transform="translate(276.6 13.9) scale(1.65 1) translate(-274 0)"/></g></g>
     <rect x="22" y="22" width="548" height="416" fill="url(#fw-flutes)"/>
-    <rect class="sweep" x="-238" y="22" width="260" height="416" fill="url(#fw-sweep)" style="--sweep:1068px"/>
+    <rect class="sweep" x="-238" y="22" width="260" height="416" fill="url(#fw-sweep)" style="--run:1068px"/>
   </g></g>
 <rect x="22" y="22" width="548" height="416" rx="20" fill="none" stroke="#ffffff" stroke-opacity="0.1"/>
 <g class="up" style="animation-delay:0.4s">

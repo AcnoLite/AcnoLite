@@ -82,7 +82,7 @@
     <g clip-path="url(#tw-f2)"><g class="rise" style="animation-delay:0.2s"><use href="#tf" transform="translate(572.8 -8) scale(1.65 1) translate(-600 0)"/></g></g>
     <g clip-path="url(#tw-f3)"><g class="rise" style="animation-delay:0.4s"><use href="#tf" transform="translate(580.2 -2.7) scale(1.65 1) translate(-600 0)"/></g></g>
     <rect x="0" y="0" width="1200" height="140" fill="url(#tw-flutes)"/>
-    <rect class="sweep" x="-260" y="0" width="260" height="140" fill="url(#tw-sweep)" style="--sweep:1720px"/>
+    <rect class="sweep" x="-260" y="0" width="260" height="140" fill="url(#tw-sweep)" style="--run:1720px"/>
   </g>
 <rect x="0" y="0" width="1200" height="40" fill="url(#fadein)"/>
 <rect x="0" y="70" width="1200" height="71" fill="url(#fadeout)"/>
