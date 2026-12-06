@@ -62,29 +62,14 @@ function pathOf(g, x, y, size) {
     .join('');
 }
 
-// Each glyph outline is written once per SVG, in font units, and placed with
-// <use>: a line of text costs ~50 bytes a letter instead of ~500.
-const used = new Map();
-
-/** Starts a new SVG document: forgets which glyphs were defined. */
-export function resetGlyphs() {
-  used.clear();
+// A whole run of text is a single <path>: Firefox repaints an animated SVG
+// image whole on every frame and pays per element drawn, so one path per line
+// is far cheaper than one element per letter.
+function runPath(run, x0, y, size) {
+  return run.glyphs.map((g, i) => pathOf(g, x0 + run.offsets[i], y, size)).join('');
 }
 
-/** The <defs> for every glyph placed since the last reset. */
-export function glyphDefs() {
-  return [...used.values()].join('');
-}
-
-function place(g, weight, x, y, size) {
-  const id = `g${weight}-${g.index}`;
-  if (!used.has(id)) used.set(id, `<path id="${id}" d="${pathOf(g, 0, 0, 1000)}"/>`);
-  if (!g.path.commands.length) return '';
-  const k = Math.round((size / 1000) * 100000) / 100000;
-  return `<use href="#${id}" transform="translate(${n(x)} ${n(y)}) scale(${k})"/>`;
-}
-
-/** A string as <use> glyphs, in `.g`. `maxWidth` shrinks the size until it fits. */
+/** A string as one path, in `.g`. `maxWidth` shrinks the size until it fits. */
 export function text(str, { x = 0, y = 0, weight = 400, size, tracking = 0, anchor = 'start', maxWidth }) {
   let s = size;
   let run = glyphRun(str, weight, s, tracking);
@@ -93,17 +78,16 @@ export function text(str, { x = 0, y = 0, weight = 400, size, tracking = 0, anch
     run = glyphRun(str, weight, s, tracking * (s / size));
   }
   const x0 = startX(x, run.width, anchor);
-  const g = run.glyphs.map((gl, i) => place(gl, weight, x0 + run.offsets[i], y, s)).join('');
-  return { g, width: run.width, size: s, x: x0 };
+  return { g: `<path d="${runPath(run, x0, y, s)}"/>`, width: run.width, size: s, x: x0 };
 }
 
-/** One <use> per glyph (spaces dropped), for letter-by-letter motion. */
+/** One path per glyph (spaces dropped), for letter-by-letter motion. */
 export function glyphs(str, { x = 0, y = 0, weight = 400, size, tracking = 0, anchor = 'start' }) {
   const run = glyphRun(str, weight, size, tracking);
   const x0 = startX(x, run.width, anchor);
   const out = [];
   [...str].forEach((c, i) => {
-    if (c.trim()) out.push({ char: c, g: place(run.glyphs[i], weight, x0 + run.offsets[i], y, size) });
+    if (c.trim()) out.push({ char: c, g: `<path d="${pathOf(run.glyphs[i], x0 + run.offsets[i], y, size)}"/>` });
   });
   return { list: out, width: run.width, x: x0 };
 }

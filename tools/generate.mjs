@@ -2,7 +2,7 @@
 // Usage: npm run build (in tools/).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { flowDefs, flutedWindow } from './src/flow.mjs';
-import { text, glyphs, words, measure, digitCell, resetGlyphs, glyphDefs } from './src/text.mjs';
+import { text, glyphs, words, measure, digitCell } from './src/text.mjs';
 import { PALETTES, HERO, SECTIONS, FEATURES, CARDS, CARD_LINKS, LINKS, FOOTER } from './profile.mjs';
 
 const THEMES = {
@@ -58,7 +58,7 @@ const sweepVar = (w) => `--run:${r(w)}px`;
 function svg({ w, h, label, defs, css = '', body }) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(label)}">
 <title>${esc(label)}</title>
-<defs>${defs}${glyphDefs()}
+<defs>${defs}
 </defs>
 <style>${BASE_CSS}${css}</style>
 ${body}
@@ -158,7 +158,7 @@ function hero(themeName) {
   const pal = PALETTES.hero[themeName];
   const W = 1200, H = 480, winY = 300, winH = H - winY;
   const flow = flowDefs({ id: 'hf', W, H: winH, palette: pal, theme });
-  const win = flutedWindow({ id: 'hw', flowId: 'hf', x: 0, y: winY, w: W, h: winH, slat: 50, theme, enter: 0.1, enterStep: 0.035 });
+  const win = flutedWindow({ id: 'hw', flowId: 'hf', x: 0, y: winY, w: W, h: winH, slat: 50, theme, enter: 0.1 });
 
   const status = text(HERO.status, { x: 102, y: 72, size: 17, weight: 400, tracking: 0.2 });
   const pillW = status.width + 38 + 18;
@@ -249,8 +249,8 @@ function section(s, themeName) {
   const pal = PALETTES[s.palette][themeName];
   const W = 1200, H = 150;
   const sw = { x: 1136 - 168, y: 30, w: 168, h: 42 };
-  const flow = flowDefs({ id: 'sf', W: sw.w, H: sw.h, palette: pal, theme, P: 320, speed: 1.3 });
-  const win = flutedWindow({ id: 'sw', flowId: 'sf', x: sw.x, y: sw.y, w: sw.w, h: sw.h, slat: 12, radius: 11, theme, mag: 1.5, enter: 0.3, enterStep: 0.04 });
+  const flow = flowDefs({ id: 'sf', W: sw.w, H: sw.h, palette: pal, theme, P: 320, speed: 1.3, lite: true });
+  const win = flutedWindow({ id: 'sw', flowId: 'sf', x: sw.x, y: sw.y, w: sw.w, h: sw.h, slat: 12, radius: 11, theme, mag: 1.5, groups: 2, enter: 0.3 });
   const index = text(`${s.index} —`, { x: 64, y: 56, size: 16, weight: 500, tracking: 2.4 });
   const titleSize = 52, titleY = 118;
   const title = glyphs(s.title, { x: 62, y: titleY, size: titleSize, weight: 300, tracking: -1.2 });
@@ -339,8 +339,8 @@ function pill(l, themeName) {
   const theme = THEMES[themeName];
   const pal = PALETTES[l.palette][themeName];
   const W = 580, H = 120, rx = 60;
-  const flow = flowDefs({ id: 'pf', W: 84, H: 84, palette: PALETTES[l.palette].dark, theme: THEMES.dark, P: 240, speed: 1.2 });
-  const win = flutedWindow({ id: 'pw', flowId: 'pf', x: 18, y: 18, w: 84, h: 84, slat: 12, radius: 42, theme: THEMES.dark, mag: 1.5, enter: 0.1, enterStep: 0.05 });
+  const flow = flowDefs({ id: 'pf', W: 84, H: 84, palette: PALETTES[l.palette].dark, theme: THEMES.dark, P: 240, speed: 1.2, lite: true });
+  const win = flutedWindow({ id: 'pw', flowId: 'pf', x: 18, y: 18, w: 84, h: 84, slat: 12, radius: 42, theme: THEMES.dark, mag: 1.5, groups: 2, enter: 0.1 });
   const title = text(l.title, { x: 126, y: 56, size: 27, weight: 400, tracking: -0.3 });
   const sub = text(l.sub, { x: 126, y: 86, size: 17, weight: 400 });
   const body = `${cardFrame({ w: W, h: H, rx, theme, accent: pal[1] })}
@@ -359,7 +359,7 @@ function footer(themeName) {
   const pal = PALETTES.hero[themeName];
   const W = 1200, H = 230, winH = 140;
   const flow = flowDefs({ id: 'tf', W, H: winH, palette: pal, theme, speed: 0.8 });
-  const win = flutedWindow({ id: 'tw', flowId: 'tf', x: 0, y: 0, w: W, h: winH, slat: 40, theme, enter: 0, enterStep: 0.02 });
+  const win = flutedWindow({ id: 'tw', flowId: 'tf', x: 0, y: 0, w: W, h: winH, slat: 40, theme, enter: 0 });
   const quote = text(FOOTER, { x: W / 2, y: 198, size: 24, weight: 300, tracking: -0.2, anchor: 'middle' });
   const defs = `${flow}${win.defs}
   <clipPath id="frame"><rect width="${W}" height="${H}" rx="28"/></clipPath>
@@ -418,7 +418,6 @@ const out = new URL('../assets/', import.meta.url);
 mkdirSync(out, { recursive: true });
 const files = [];
 const write = (name, build) => {
-  resetGlyphs();
   const content = build();
   writeFileSync(new URL(name, out), content);
   files.push([name, content.length]);
