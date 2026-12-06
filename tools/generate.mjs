@@ -2,6 +2,7 @@
 // Usage: npm run build (in tools/).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { flowDefs, flutedWindow } from './src/flow.mjs';
+import { random } from './src/random.mjs';
 import { text, glyphs, words, measure, digitCell } from './src/text.mjs';
 import { PALETTES, HERO, SECTIONS, FEATURES, CARDS, CARD_LINKS, LINKS, FOOTER } from './profile.mjs';
 
@@ -146,14 +147,21 @@ function openButton({ cx, cy, theme }) {
   return `<g class="up" style="animation-delay:1.1s"><circle cx="${cx}" cy="${cy}" r="25" fill="${theme.chipBg}" fill-opacity="${theme.chipBgA * 1.5}" stroke="${theme.chipBorder}" stroke-opacity="${theme.chipBorderA * 1.3}"/>${arrow(cx + 7, cy, theme.text)}</g>`;
 }
 
-/** A thin light that runs around a rounded card. */
-function orbit({ x, y, w, h, rx, color }) {
-  return `<rect class="orbit" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" pathLength="1000" fill="none" stroke="${color}" stroke-width="1.4" stroke-dasharray="80 920" stroke-linecap="round" opacity=".9"/>`;
+/**
+ * A thin light that runs around a rounded card. Each card's light has its
+ * own pace and starting point, drawn from `seed`, so stacked cards never
+ * circle in step.
+ */
+function orbit({ x, y, w, h, rx, color, seed }) {
+  const rnd = random(`${seed}:orbit`);
+  const lap = rnd.between(9.5, 13);
+  const pace = `animation-duration:${r(lap)}s;animation-delay:${r(-rnd.between(0, lap))}s`;
+  return `<rect class="orbit" style="${pace}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" pathLength="1000" fill="none" stroke="${color}" stroke-width="1.4" stroke-dasharray="80 920" stroke-linecap="round" opacity=".9"/>`;
 }
 
-function cardFrame({ w, h, rx, theme, accent }) {
+function cardFrame({ w, h, rx, theme, accent, seed }) {
   return `<rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="${rx}" fill="${theme.panel}" stroke="${theme.border}"/>
-  ${orbit({ x: 0.5, y: 0.5, w: w - 1, h: h - 1, rx, color: accent })}`;
+  ${orbit({ x: 0.5, y: 0.5, w: w - 1, h: h - 1, rx, color: accent, seed })}`;
 }
 
 // ---------- hero ----------
@@ -162,8 +170,8 @@ function hero(themeName) {
   const theme = THEMES[themeName];
   const pal = PALETTES.hero[themeName];
   const W = 1200, H = 480, winY = 300, winH = H - winY;
-  const flow = flowDefs({ id: 'hf', W, H: winH, palette: pal, theme });
-  const win = flutedWindow({ id: 'hw', flowId: 'hf', x: 0, y: winY, w: W, h: winH, slat: 50, theme, enter: 0.1, enterStep: 0.035 });
+  const flow = flowDefs({ id: 'hf', seed: 'hero', W, H: winH, palette: pal, theme });
+  const win = flutedWindow({ id: 'hw', flowId: 'hf', seed: 'hero', x: 0, y: winY, w: W, h: winH, slat: 50, theme, enter: 0.1, enterStep: 0.035 });
 
   const status = text(HERO.status, { x: 102, y: 72, size: 17, weight: 400, tracking: 0.2 });
   const pillW = status.width + 38 + 18;
@@ -254,8 +262,8 @@ function section(s, themeName) {
   const pal = PALETTES[s.palette][themeName];
   const W = 1200, H = 150;
   const sw = { x: 1136 - 168, y: 30, w: 168, h: 42 };
-  const flow = flowDefs({ id: 'sf', W: sw.w, H: sw.h, palette: pal, theme, P: 320, speed: 1.3, lite: true });
-  const win = flutedWindow({ id: 'sw', flowId: 'sf', x: sw.x, y: sw.y, w: sw.w, h: sw.h, slat: 12, radius: 11, theme, ...SWATCH_GLASS, enter: 0.3, enterStep: 0.04 });
+  const flow = flowDefs({ id: 'sf', seed: `section-${s.id}`, W: sw.w, H: sw.h, palette: pal, theme, P: 320, speed: 1.3, lite: true });
+  const win = flutedWindow({ id: 'sw', flowId: 'sf', seed: `section-${s.id}`, x: sw.x, y: sw.y, w: sw.w, h: sw.h, slat: 12, radius: 11, theme, ...SWATCH_GLASS, enter: 0.3, enterStep: 0.04 });
   const index = text(`${s.index} —`, { x: 64, y: 56, size: 16, weight: 500, tracking: 2.4 });
   const titleSize = 52, titleY = 118;
   const title = glyphs(s.title, { x: 62, y: titleY, size: titleSize, weight: 300, tracking: -1.2 });
@@ -280,8 +288,8 @@ function feature(f, themeName) {
   const pal = PALETTES[f.palette][themeName];
   const W = 1200, H = 460, rx = 28;
   const wn = { x: 22, y: 22, w: 548, h: H - 44 };
-  const flow = flowDefs({ id: 'ff', W: wn.w, H: wn.h, palette: pal, theme, P: 900 });
-  const win = flutedWindow({ id: 'fw', flowId: 'ff', x: wn.x, y: wn.y, w: wn.w, h: wn.h, slat: 40, radius: 20, theme, enter: 0.05 });
+  const flow = flowDefs({ id: 'ff', seed: `feature-${f.id}`, W: wn.w, H: wn.h, palette: pal, theme, P: 900 });
+  const win = flutedWindow({ id: 'fw', flowId: 'ff', seed: `feature-${f.id}`, x: wn.x, y: wn.y, w: wn.w, h: wn.h, slat: 40, radius: 20, theme, enter: 0.05 });
   const x0 = 620, xEnd = 1152;
   const name = text(f.name, { x: x0, y: 152, size: 54, weight: 300, tracking: -1.4, maxWidth: xEnd - x0 });
   const lines = f.lines.map((l, i) => text(l, { x: x0, y: 200 + i * 31, size: 20, weight: 400, maxWidth: xEnd - x0 }));
@@ -293,7 +301,7 @@ function feature(f, themeName) {
   });
   const defs = `${flow}${win.defs}${stats[0].glyphs}${stats.map((s) => s.defs).join('')}`;
   const css = stats.map((s) => s.css).join('\n');
-  const body = `${cardFrame({ w: W, h: H, rx, theme, accent: pal[1] })}
+  const body = `${cardFrame({ w: W, h: H, rx, theme, accent: pal[1], seed: `feature-${f.id}` })}
 <g class="fade">${win.body}</g>
 <rect x="${wn.x}" y="${wn.y}" width="${wn.w}" height="${wn.h}" rx="20" fill="none" stroke="${theme.hair}" stroke-opacity="${theme.hairA}"/>
 ${chips(f.chips, { x: x0, y: 48, theme, accent: pal[1] })}
@@ -312,14 +320,14 @@ function card(c, themeName) {
   const pal = PALETTES[c.palette][themeName];
   const W = 1200, H = 300, rx = 28;
   const wn = { x: 22, y: 22, w: 380, h: H - 44 };
-  const flow = flowDefs({ id: 'cf', W: wn.w, H: wn.h, palette: pal, theme, P: 700 });
-  const win = flutedWindow({ id: 'cw', flowId: 'cf', x: wn.x, y: wn.y, w: wn.w, h: wn.h, slat: 38, radius: 20, theme, enter: 0.05 });
+  const flow = flowDefs({ id: 'cf', seed: `card-${c.id}`, W: wn.w, H: wn.h, palette: pal, theme, P: 700 });
+  const win = flutedWindow({ id: 'cw', flowId: 'cf', seed: `card-${c.id}`, x: wn.x, y: wn.y, w: wn.w, h: wn.h, slat: 38, radius: 20, theme, enter: 0.05 });
   const x0 = 450, xEnd = 1152;
   const name = text(c.name, { x: x0, y: 134, size: 48, weight: 300, tracking: -1.2, maxWidth: xEnd - x0 });
   const lines = c.lines.map((l, i) => text(l, { x: x0, y: 178 + i * 30, size: 20, weight: 400, maxWidth: xEnd - x0 }));
   const o = odometer(c.commits, { x: x0, y: 262, size: 34, weight: 200, fill: theme.text, delay: 0.8 });
   const label = text('MY COMMITS', { x: x0 + o.width + 14, y: 258, size: 13, weight: 500, tracking: 2 });
-  const body = `${cardFrame({ w: W, h: H, rx, theme, accent: pal[1] })}
+  const body = `${cardFrame({ w: W, h: H, rx, theme, accent: pal[1], seed: `card-${c.id}` })}
 <g class="fade">${win.body}</g>
 <rect x="${wn.x}" y="${wn.y}" width="${wn.w}" height="${wn.h}" rx="20" fill="none" stroke="${theme.hair}" stroke-opacity="${theme.hairA}"/>
 ${chips(c.chips, { x: x0, y: 44, theme, accent: pal[1] })}
@@ -344,11 +352,11 @@ function pill(l, themeName) {
   const theme = THEMES[themeName];
   const pal = PALETTES[l.palette][themeName];
   const W = 580, H = 120, rx = 60;
-  const flow = flowDefs({ id: 'pf', W: 84, H: 84, palette: PALETTES[l.palette].dark, theme: THEMES.dark, P: 240, speed: 1.2, lite: true });
-  const win = flutedWindow({ id: 'pw', flowId: 'pf', x: 18, y: 18, w: 84, h: 84, slat: 12, radius: 42, theme: THEMES.dark, ...SWATCH_GLASS, enter: 0.1, enterStep: 0.05 });
+  const flow = flowDefs({ id: 'pf', seed: `link-${l.id}`, W: 84, H: 84, palette: PALETTES[l.palette].dark, theme: THEMES.dark, P: 240, speed: 1.2, lite: true });
+  const win = flutedWindow({ id: 'pw', flowId: 'pf', seed: `link-${l.id}`, x: 18, y: 18, w: 84, h: 84, slat: 12, radius: 42, theme: THEMES.dark, ...SWATCH_GLASS, enter: 0.1, enterStep: 0.05 });
   const title = text(l.title, { x: 126, y: 56, size: 27, weight: 400, tracking: -0.3 });
   const sub = text(l.sub, { x: 126, y: 86, size: 17, weight: 400 });
-  const body = `${cardFrame({ w: W, h: H, rx, theme, accent: pal[1] })}
+  const body = `${cardFrame({ w: W, h: H, rx, theme, accent: pal[1], seed: `link-${l.id}` })}
 <g class="fade">${win.body}</g>
 <g class="up" style="animation-delay:.3s">${ICONS[l.icon](60, 60)}</g>
 <g class="up" style="animation-delay:.2s" fill="${theme.text}">${title.g}</g>
@@ -363,8 +371,8 @@ function footer(themeName) {
   const theme = THEMES[themeName];
   const pal = PALETTES.hero[themeName];
   const W = 1200, H = 230, winH = 140;
-  const flow = flowDefs({ id: 'tf', W, H: winH, palette: pal, theme, speed: 0.8 });
-  const win = flutedWindow({ id: 'tw', flowId: 'tf', x: 0, y: 0, w: W, h: winH, slat: 40, theme, enter: 0, enterStep: 0.02 });
+  const flow = flowDefs({ id: 'tf', seed: 'footer', W, H: winH, palette: pal, theme, speed: 0.8 });
+  const win = flutedWindow({ id: 'tw', flowId: 'tf', seed: 'footer', x: 0, y: 0, w: W, h: winH, slat: 40, theme, enter: 0, enterStep: 0.02 });
   const quote = text(FOOTER, { x: W / 2, y: 198, size: 24, weight: 300, tracking: -0.2, anchor: 'middle' });
   const defs = `${flow}${win.defs}
   <clipPath id="frame"><rect width="${W}" height="${H}" rx="28"/></clipPath>
